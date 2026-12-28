@@ -359,6 +359,106 @@ EOF
     [[ ! -e "$MAIN_PATH/game-shaders/3000/Merged/Shaders/alpha.fx" ]]
 }
 
+test_interactive_build_picker_enables_addon_support() {
+    (
+        _UI_BACKEND=yad
+        CLI_NO_INPUT=0
+        _BATCH_UPDATE=0
+        RESHADE_ADDON_SUPPORT_FROM_ENV=0
+        RESHADE_ADDON_SUPPORT=0
+        # shellcheck disable=SC2329
+        ui_radiolist() {
+            [[ "$1" == "ReShade - Build" ]] || return 1
+            [[ "$*" == *"addon support"* ]] || return 1
+            printf 'addon\n'
+        }
+        resolveReshadeAddonSupport
+        [[ $RESHADE_ADDON_SUPPORT -eq 1 ]]
+    )
+}
+
+test_interactive_build_picker_can_disable_addon_support() {
+    (
+        _UI_BACKEND=yad
+        CLI_NO_INPUT=0
+        _BATCH_UPDATE=0
+        RESHADE_ADDON_SUPPORT_FROM_ENV=0
+        RESHADE_ADDON_SUPPORT=1
+        # shellcheck disable=SC2329
+        ui_radiolist() { printf 'standard\n'; }
+        resolveReshadeAddonSupport
+        [[ $RESHADE_ADDON_SUPPORT -eq 0 ]]
+    )
+}
+
+test_explicit_addon_support_skips_the_build_picker() {
+    (
+        _UI_BACKEND=yad
+        CLI_NO_INPUT=0
+        _BATCH_UPDATE=0
+        RESHADE_ADDON_SUPPORT_FROM_ENV=1
+        RESHADE_ADDON_SUPPORT=1
+        # shellcheck disable=SC2329
+        ui_radiolist() { printf 'prompted\n' >&2; return 1; }
+        resolveReshadeAddonSupport
+        [[ $RESHADE_ADDON_SUPPORT -eq 1 ]]
+    )
+}
+
+test_cli_install_skips_the_build_picker() {
+    (
+        _UI_BACKEND=cli
+        CLI_NO_INPUT=0
+        _BATCH_UPDATE=0
+        RESHADE_ADDON_SUPPORT_FROM_ENV=0
+        RESHADE_ADDON_SUPPORT=0
+        # shellcheck disable=SC2329
+        ui_radiolist() { printf 'prompted\n' >&2; return 1; }
+        resolveReshadeAddonSupport
+        [[ $RESHADE_ADDON_SUPPORT -eq 0 ]]
+    )
+}
+
+test_batch_update_keeps_the_installed_addon_build() {
+    printf '6.8.0_Addon\n' > "$MAIN_PATH/LVERS"
+    (
+        _UI_BACKEND=yad
+        CLI_NO_INPUT=0
+        _BATCH_UPDATE=1
+        RESHADE_ADDON_SUPPORT_FROM_ENV=0
+        RESHADE_ADDON_SUPPORT=0
+        # shellcheck disable=SC2329
+        ui_radiolist() { printf 'prompted\n' >&2; return 1; }
+        resolveReshadeAddonSupport
+        [[ $RESHADE_ADDON_SUPPORT -eq 1 ]]
+    )
+}
+
+test_build_picker_defaults_to_the_installed_build() {
+    printf '6.8.0_Addon\n' > "$MAIN_PATH/LVERS"
+    (
+        _UI_BACKEND=yad
+        CLI_NO_INPUT=0
+        _BATCH_UPDATE=0
+        RESHADE_ADDON_SUPPORT_FROM_ENV=0
+        RESHADE_ADDON_SUPPORT=0
+        # shellcheck disable=SC2329
+        ui_radiolist() {
+            [[ "$*" == *"addon"* ]] || return 1
+            # The selected row is passed as the ON state.
+            local _arg _prev="" _found=0
+            for _arg in "$@"; do
+                [[ $_prev == "addon" && $_arg == "ON" ]] && _found=1
+                _prev=$_arg
+            done
+            [[ $_found -eq 1 ]] || return 1
+            printf 'addon\n'
+        }
+        resolveReshadeAddonSupport
+        [[ $RESHADE_ADDON_SUPPORT -eq 1 ]]
+    )
+}
+
 run_flow_tests() {
     echo -e "${BLUE}UI, Dependency, Download and Batch Update Tests${NC}"
     run_test "Auto-confirm inputbox uses override" test_ui_inputbox_auto_confirm_uses_override_response
@@ -375,6 +475,12 @@ run_flow_tests() {
     run_test "ReShade download rejects missing DLL payload" test_download_reshade_fails_when_payload_is_missing_dlls
     run_test "Batch update skips invalid state" test_batch_update_skips_invalid_state_file
     run_test "Batch update skips install prompt" test_batch_update_skips_install_prompt
+    run_test "Interactive build picker enables add-on support" test_interactive_build_picker_enables_addon_support
+    run_test "Interactive build picker can disable add-on support" test_interactive_build_picker_can_disable_addon_support
+    run_test "Explicit add-on support skips the build picker" test_explicit_addon_support_skips_the_build_picker
+    run_test "CLI install skips the build picker" test_cli_install_skips_the_build_picker
+    run_test "Batch update keeps the installed add-on build" test_batch_update_keeps_the_installed_addon_build
+    run_test "Build picker defaults to the installed build" test_build_picker_defaults_to_the_installed_build
     run_test "Batch update persists available shader subset" test_batch_update_persists_available_shader_subset
     run_test "Batch update honors CLI shader repo override" test_batch_update_honors_cli_shader_repo_override
     echo ""

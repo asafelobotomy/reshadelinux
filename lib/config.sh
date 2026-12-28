@@ -143,6 +143,15 @@ https://github.com/grebord/LXAA-Antialiasing-Shader|lxaa||LXAA|Efficient FXAA v3
 https://github.com/grebord/Fast-Adaptive-AA|fast-adaptive-aa||Fast Adaptive AA|FXAA v3 variant with a different edge detector;\
 https://github.com/chuusou/DeTintX|detintx||DeTintX|Removes colour tint while preserving brightness"}
     RESHADE_VERSION=${RESHADE_VERSION:-"latest"}
+    # Remember whether the caller chose the build explicitly (environment/CLI) so the
+    # interactive build dialog only appears when the variable was not supplied.
+    if [[ -z ${RESHADE_ADDON_SUPPORT_FROM_ENV+x} ]]; then
+        if [[ -n ${RESHADE_ADDON_SUPPORT+x} ]]; then
+            RESHADE_ADDON_SUPPORT_FROM_ENV=1
+        else
+            RESHADE_ADDON_SUPPORT_FROM_ENV=0
+        fi
+    fi
     RESHADE_ADDON_SUPPORT=${RESHADE_ADDON_SUPPORT:-0}
     FORCE_RESHADE_UPDATE_CHECK=${FORCE_RESHADE_UPDATE_CHECK:-0}
     PROGRESS_UI=${PROGRESS_UI:-1}

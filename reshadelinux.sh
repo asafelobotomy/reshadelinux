@@ -101,6 +101,10 @@ maybeHandleDirectXUninstall
 # Nothing to update: leave before requiring download tools or fetching ReShade.
 exitWhenBatchUpdateHasNothingToDo
 
+# Ask interactive users whether to install the add-on-enabled ReShade build before the
+# version check picks a download.
+resolveReshadeAddonSupport
+
 # A dry run downloads nothing, so it neither needs the download tools nor fetches ReShade.
 if ! isDryRun; then
     checkRequiredExecutablesForMode install

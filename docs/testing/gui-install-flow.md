@@ -18,7 +18,17 @@ a Steam `appmanifest` file is enough).
 - [ ] **INST-03 P0** Escape, the window's close button and Cancel all end the program with status 0
   and change nothing (no state file, no linked DLL). **Auto:** `cancel_at_the_first_dialog`
 
-## 2. Game picker (title "ReShade - Select Game")
+## 2. ReShade build (title "ReShade - Build")
+
+- [ ] **INST-05 P0** After choosing Install, the dialog asks which build to install: **Standard build
+  (no add-on support)** or **Add-on support build (for REST, ReGrade+, LUT Manager and ReLight)**.
+  If a ReShade build was installed before, the previously installed build is selected by default.
+- [ ] **INST-06 P1** Escape, the window's close button and Cancel all end the program with status 0
+  and change nothing.
+- [ ] **INST-07 P1** Setting `RESHADE_ADDON_SUPPORT=0` or `=1` in the environment skips this dialog
+  and uses that build.
+
+## 3. Game picker (title "ReShade - Select Game")
 
 - [ ] **INST-10 P0** Detected Steam games are listed in three columns (Game, App ID, Executable), and the
   last row is "Enter path manually...". The first row is highlighted.
@@ -29,7 +39,7 @@ a Steam `appmanifest` file is enough).
 - [ ] **INST-14 P1** With no detected games the folder chooser opens straight away.
 - [ ] **INST-15 P1** With 30 or more games the list scrolls and stays responsive; typing starts a search.
 
-## 3. Manual game folder (title "ReShade - Select the game folder")
+## 4. Manual game folder (title "ReShade - Select the game folder")
 
 - [ ] **INST-20 P0** Choosing "Enter path manually..." opens a folder chooser that starts in
   `~/.local/share/Steam/steamapps/common` (or your home directory if that does not exist).
@@ -40,7 +50,7 @@ a Steam `appmanifest` file is enough).
 - [ ] **INST-24 P2** A folder whose name contains spaces, `&`, `'` or non-ASCII characters is accepted
   and the installed links point at it.
 
-## 4. DLL override (title "ReShade")
+## 5. DLL override (title "ReShade")
 
 - [ ] **INST-30 P0** "Detected a 64-bit game. Use dxgi.dll as the DLL override?" (32-bit games offer
   `d3d9`) with **Yes | No**. Enter answers **Yes**. **Auto:** `install_with_defaults`
@@ -50,7 +60,7 @@ a Steam `appmanifest` file is enough).
   **Auto:** `unsupported_dll_name_is_rejected`
 - [ ] **INST-33 P2** Cancel in the entry dialog ends the program with status 0.
 
-## 5. Shader picker (title "ReShade - Shader Repositories")
+## 6. Shader picker (title "ReShade - Shader Repositories")
 
 - [ ] **INST-40 P0** The list shows every configured pack as "Title by creator | highlights"; the
   first-run defaults (Standard Effects, SweetFX, qUINT, prod80, AstrayFX) are ticked. Labels with `&`
@@ -67,7 +77,7 @@ a Steam `appmanifest` file is enough).
   **Auto:** `shader_picker_select_all_and_none`, `shader_picker_select_none_installs_no_packs`
 - [ ] **INST-46 P2** Enter in the pack list confirms with **OK** (it must not trigger Select all).
 
-## 6. Downloading and building
+## 7. Downloading and building
 
 - [ ] **INST-50 P0** A progress window titled "ReShade" appears while a pack is cloned ("Cloning shader
   repo:" and the address) and while the shader folder is built. The large text names the operation, and
@@ -82,7 +92,7 @@ a Steam `appmanifest` file is enough).
   repositories could not be downloaded. Installation will continue without them." and the install
   finishes. **Auto:** `failed_shader_download_offers_a_retry`
 
-## 7. Result
+## 8. Result
 
 - [ ] **INST-60 P0** "ReShade installation complete!" lists the Steam launch option (with the DLL and
   `d3dcompiler_47`), the overlay shortcut, and the shader path. The text can be selected and copied.
@@ -94,7 +104,7 @@ a Steam `appmanifest` file is enough).
 - [ ] **INST-63 P0** A state file exists for the game with the right DLL, architecture, path, and
   selection.
 
-## 8. Fatal errors
+## 9. Fatal errors
 
 - [ ] **INST-70 P0** Any fatal error opens a dialog with a red icon and a **Close** button, and the
   process exits with status 1 after it is closed (for example `--app-id=999999`).
