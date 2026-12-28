@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, adapted for this repository.
 
+## [Unreleased]
+
+### Added in Unreleased
+
+- Interactive GUI installs ask whether to install the standard ReShade build or the add-on support build needed by REST, ReGrade+, LUT Manager and ReLight. Setting `RESHADE_ADDON_SUPPORT` explicitly skips the question.
+
+### Changed in Unreleased
+
+- ReShade pins now include 6.9.1 and its add-on build, so `latest` installs ReShade 6.9.1 instead of falling back to 6.8.0.
+
 ## [1.4.1] - 2026-10-24
 
 ### Changed in 1.4.1
