@@ -34,10 +34,11 @@ function existing_pins() {
 }
 
 function hash_setup() {
-    local name="$1" dir="$2" digest _
+    local name="$1" dir="$2" digest _ description
     curl --fail --max-time 120 -sSL -o "$dir/$name.exe" "$base_url/ReShade_Setup_$name.exe" \
         || fail "Could not download ReShade_Setup_$name.exe."
-    file "$dir/$name.exe" | grep -q 'PE32 executable' || fail "ReShade_Setup_$name.exe is not a Windows executable."
+    description=$(file "$dir/$name.exe") || fail "ReShade_Setup_$name.exe is not a Windows executable."
+    [[ $description == *'PE32 executable'* ]] || fail "ReShade_Setup_$name.exe is not a Windows executable."
     read -r digest _ < <(sha256sum "$dir/$name.exe")
     printf '%s %s\n' "$name" "$digest"
 }
