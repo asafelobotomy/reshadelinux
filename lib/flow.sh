@@ -27,6 +27,52 @@ function printShaderUpdateStatus() {
     echo "$SEPARATOR"
 }
 
+# Let interactive users pick the ReShade build before the version check downloads it.
+# An explicit RESHADE_ADDON_SUPPORT (environment or script) always wins, and non-interactive
+# runs keep the documented default. Batch updates preserve the build already installed.
+function resolveReshadeAddonSupport() {
+    local _default _standardState _addonState _choice _installed=""
+
+    [[ ${RESHADE_ADDON_SUPPORT_FROM_ENV:-0} -eq 1 ]] && return 0
+
+    if [[ ${_BATCH_UPDATE:-0} -eq 1 ]]; then
+        if [[ -f "$MAIN_PATH/LVERS" ]]; then
+            _installed=$(<"$MAIN_PATH/LVERS")
+            [[ $_installed == *_Addon ]] && RESHADE_ADDON_SUPPORT=1
+        fi
+        return 0
+    fi
+
+    isNoInput && return 0
+    [[ ${_UI_BACKEND:-cli} == cli ]] && return 0
+
+    _default=standard
+    if [[ -f "$MAIN_PATH/LVERS" ]]; then
+        _installed=$(<"$MAIN_PATH/LVERS")
+        [[ $_installed == *_Addon ]] && _default=addon
+    elif [[ $RESHADE_ADDON_SUPPORT -eq 1 ]]; then
+        _default=addon
+    fi
+    if [[ $_default == addon ]]; then
+        _standardState=OFF
+        _addonState=ON
+    else
+        _standardState=ON
+        _addonState=OFF
+    fi
+
+    _choice=$(ui_radiolist "ReShade - Build" \
+        "Which ReShade build should be installed?\n\nThe add-on support build is required for ReShade add-ons such as REST, ReGrade+, LUT Manager and ReLight." \
+        14 80 2 \
+        standard "Standard build (no add-on support)" "$_standardState" \
+        addon "Add-on support build (for REST, ReGrade+, LUT Manager and ReLight)" "$_addonState") || exit 0
+    if [[ $_choice == addon ]]; then
+        RESHADE_ADDON_SUPPORT=1
+    else
+        RESHADE_ADDON_SUPPORT=0
+    fi
+}
+
 function ensureRequestedReshadeVersion() {
     local LVERS ALT_URL RHTML VREGEX RLINK RVERS LASTUPDATED _ago
 

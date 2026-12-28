@@ -19,6 +19,11 @@ function describeReshadePlan() {
     local _name="$RESHADE_VERSION" _installed="" _pinned=""
 
     _planHeading "ReShade:"
+    if [[ $RESHADE_ADDON_SUPPORT -eq 1 ]]; then
+        _planLine "build: add-on support"
+    else
+        _planLine "build: standard (no add-on support)"
+    fi
     if [[ $_name == latest ]]; then
         [[ -f $MAIN_PATH/LVERS ]] && _installed=$(<"$MAIN_PATH/LVERS")
         _pinned=$(newestPinnedReshadeVersion "$RESHADE_ADDON_SUPPORT") || _pinned="none"

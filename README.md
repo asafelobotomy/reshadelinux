@@ -161,7 +161,7 @@ VARIABLE=value ./reshadelinux.sh
 | `UI_BACKEND` | `auto` | Force `auto`, `yad`, `whiptail`, `dialog`, or `cli`. Forced non-CLI backends must exist on `PATH`. |
 | `UPDATE_RESHADE` | `1` | Skip update checks when set to `0`. |
 | `RESHADE_VERSION` | `latest` | Pin a specific ReShade version such as `4.9.1`. |
-| `RESHADE_ADDON_SUPPORT` | `0` | Use the addon-enabled ReShade build when set to `1`. |
+| `RESHADE_ADDON_SUPPORT` | `0` | Use the addon-enabled ReShade build when set to `1`. When unset, interactive (GUI/TUI) installs ask which build to use; setting it explicitly skips the dialog. Add-on support is required for REST, ReGrade+, LUT Manager and ReLight. |
 | `SHADER_REPOS` | built-in registry | Provide a semicolon-separated list of `URI\|local-name[\|branch[\|title[\|description[\|requires]]]]` entries. |
 | `FIRST_RUN_SHADER_REPOS` | `reshade-shaders,sweetfx-shaders,quintfx,prod80-shaders,astrayfx-shaders` | Pick the default first-run shader subset. Unknown names are ignored. If none match, the full configured list is used. |
 | `GAME_DIR_PRESETS` | empty | Override exe subdirectories for specific App IDs such as `12345\|Binaries/Win64`. |

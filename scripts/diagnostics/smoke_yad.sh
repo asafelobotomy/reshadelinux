@@ -18,6 +18,7 @@ STATE_DIR=""
 # The dialogs of a default install, in order.
 install_defaults() {
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Return &&
         yadsmoke_answer "ReShade" Return &&
         yadsmoke_answer "ReShade - Shader Repositories" Return &&
@@ -64,13 +65,14 @@ scenario_cancel_at_the_first_dialog() {
 
 scenario_cancel_at_the_game_picker() {
     begin cancel_at_the_game_picker
-    yadsmoke_answer "ReShade" Return && yadsmoke_answer "ReShade - Select Game" Escape && finish 0 || return 1
+    yadsmoke_answer "ReShade" Return && yadsmoke_answer "ReShade - Build" Return && yadsmoke_answer "ReShade - Select Game" Escape && finish 0 || return 1
     [[ ! -e $GAME_BIN/dxgi.dll ]] || { echo "a DLL was linked" >&2; return 1; }
 }
 
 scenario_game_with_markup_characters_in_its_name() {
     begin game_with_markup_characters_in_its_name
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Down Return &&
         yadsmoke_answer "ReShade" Return &&
         yadsmoke_answer "ReShade - Shader Repositories" Return &&
@@ -82,6 +84,7 @@ scenario_game_with_markup_characters_in_its_name() {
 scenario_unsupported_dll_name_is_rejected() {
     begin unsupported_dll_name_is_rejected
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Return &&
         yadsmoke_answer "ReShade" Right Return &&
         yadsmoke_answer "ReShade" ctrl+a type:winmm Return &&
@@ -96,6 +99,7 @@ scenario_unsupported_dll_name_is_rejected() {
 scenario_no_shader_packs_selected() {
     begin no_shader_packs_selected
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Return &&
         yadsmoke_answer "ReShade" Return &&
         yadsmoke_answer "ReShade - Shader Repositories" space Down space Return &&
@@ -108,6 +112,7 @@ scenario_no_shader_packs_selected() {
 scenario_shader_picker_select_all_and_none() {
     begin shader_picker_select_all_and_none
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Return &&
         yadsmoke_answer "ReShade" Return &&
         yadsmoke_answer "ReShade - Shader Repositories" alt+n &&
@@ -121,6 +126,7 @@ scenario_shader_picker_select_all_and_none() {
 scenario_shader_picker_select_none_installs_no_packs() {
     begin shader_picker_select_none_installs_no_packs
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Return &&
         yadsmoke_answer "ReShade" Return &&
         yadsmoke_answer "ReShade - Shader Repositories" alt+n &&
@@ -132,6 +138,7 @@ scenario_shader_picker_select_none_installs_no_packs() {
 scenario_failed_shader_download_offers_a_retry() {
     begin failed_shader_download_offers_a_retry SHADER_REPOS='file:///nonexistent/repo.git|broken-pack||Broken Pack|cannot be cloned'
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Select Game" Return &&
         yadsmoke_answer "ReShade" Return &&
         yadsmoke_answer "ReShade - Shader Repositories" Return &&
@@ -165,6 +172,7 @@ scenario_update_all_ends_with_a_confirmation() {
 scenario_fatal_errors_are_shown_in_a_dialog() {
     begin fatal_errors_are_shown_in_a_dialog SHADER_REPOS=';' -- --app-id=999999
     yadsmoke_answer "ReShade" Return &&
+        yadsmoke_answer "ReShade - Build" Return &&
         yadsmoke_answer "ReShade - Error" Return && finish 2 || return 1
     grep -q "Could not find a detected Steam game" "$LOG" || { echo "unexpected error text" >&2; return 1; }
 }
